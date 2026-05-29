@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro Ronda</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green: #1a7a3c;
+    --green-dark: #105a2a;
+    --green-light: #e8f5ed;
+    --green-mid: #2ea055;
+    --black: #0f1a13;
+    --white: #FAFAF8;
+    --gray: #6b7c70;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--green-dark);
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: 'R';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 60vw;
+    color: rgba(46,160,85,0.06);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2.5rem 2rem 2rem;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 4px;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .check-ring {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--green-light);
+    border: 2px solid #b2dfc2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    animation: popIn 0.4s 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .check-ring svg {
+    width: 34px; height: 34px;
+    stroke: var(--green);
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: drawCheck 0.4s 0.6s ease forwards;
+  }
+
+  @keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+  }
+
+  h1 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: var(--green);
+    margin: 0 auto 1.5rem;
+  }
+
+  .time-block {
+    background: var(--green-dark);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .time-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7aba92;
+    margin-bottom: 0.35rem;
+  }
+
+  .time-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 3px;
+    color: #5de88a;
+    line-height: 1;
+  }
+
+  .date-value {
+    font-size: 0.85rem;
+    color: #a8c8b3;
+    margin-top: 0.3rem;
+  }
+
+  .footer-note {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 1.25rem;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">RONDA</div>
+
+  <div class="check-ring">
+    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+
+  <h1>Obrigado por Registrar a Ronda!</h1>
+  <div class="divider"></div>
+
+  <div class="time-block">
+    <div class="time-label">Horário do registro</div>
+    <div class="time-value" id="time">--:--:--</div>
+    <div class="date-value" id="date">carregando...</div>
+  </div>
+
+  <p class="footer-note">Registro realizado com sucesso.</p>
+</div>
+
+<script>
+  const now = new Date();
+
+  document.getElementById('time').textContent =
+    now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  document.getElementById('date').textContent =
+    now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  try {
+    const key = 'ronda_historico';
+    const hist = JSON.parse(localStorage.getItem(key) || '[]');
+    hist.unshift({
+      ts: now.toISOString(),
+      hora: now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      data: now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      ua: navigator.userAgent
+    });
+    localStorage.setItem(key, JSON.stringify(hist.slice(0, 500)));
+  } catch(e) {}
+</script>
+</body>
+</html>
